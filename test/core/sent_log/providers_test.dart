@@ -55,7 +55,7 @@ void main() {
 
   group('DashboardStats record', () {
     test('exposes all expected fields', () {
-      final s = const DashboardStats(
+      const s = DashboardStats(
         total: 1,
         today: 1,
         last7Days: 1,

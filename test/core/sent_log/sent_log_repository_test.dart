@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:email_automation/core/drive/drive_client.dart';
 import 'package:email_automation/core/drive/sent_entry.dart';
 import 'package:email_automation/core/sent_log/sent_log_repository.dart';
