@@ -6,7 +6,7 @@
 // `com.ratnakar.email_automation.send_queue`, declared in
 // `ios/Runner/Info.plist` under `BGTaskSchedulerPermittedIdentifiers`).
 //
-// TODO(B6.1):
+// TODO(B6.1): wire up iOS BGProcessingTask. Steps:
 //   1. Pick a plugin: either `flutter_background_service` (cross-platform
 //      foreground service style) or write a thin Swift bridge in
 //      `ios/Runner/AppDelegate.swift` that registers `BGProcessingTaskRequest`
