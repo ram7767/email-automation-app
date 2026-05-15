@@ -1,6 +1,5 @@
+import 'package:email_automation/core/theme/tokens.dart';
 import 'package:flutter/material.dart';
-
-import '../theme/tokens.dart';
 
 enum AppButtonVariant { primary, ghost, danger }
 

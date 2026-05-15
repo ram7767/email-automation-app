@@ -1,10 +1,9 @@
+import 'package:email_automation/core/theme/app_theme.dart';
+import 'package:email_automation/features/auth/login_screen.dart';
+import 'package:email_automation/features/dashboard/dashboard_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
-import 'core/theme/app_theme.dart';
-import 'features/auth/login_screen.dart';
-import 'features/dashboard/dashboard_screen.dart';
 
 class EmailAutomationApp extends ConsumerWidget {
   const EmailAutomationApp({super.key});

@@ -20,6 +20,14 @@ Agents (`.claude/agents/`):
 - `drive-schema-checker` — verifies generated models match schemas/*
 - `ui-screenshot-reviewer` — runs golden tests, surfaces diffs
 
+## Canonical-and-exclusive surfaces
+This repo OWNS the read-side UX. The Chrome extension does NOT display these — direct users to the mobile app for them:
+- **Dashboard** (`features/dashboard`): totals sent, by profile, by category, by week, today vs trailing 7d
+- **Sent-mail history** (`features/history`): scrollable, searchable, filterable list of every send (across both clients)
+- **Per-profile analytics**: response rate (when added), top-performing templates
+
+Both clients still WRITE to `metadata/sent_emails.json`. Only the app reads + visualizes.
+
 ## Tech stack
 - **Flutter**: 3.38+ stable. Dart 3.5+
 - **State**: `flutter_riverpod` 2.x + `riverpod_generator` (codegen)

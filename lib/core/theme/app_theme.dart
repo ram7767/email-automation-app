@@ -1,7 +1,6 @@
+import 'package:email_automation/core/theme/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-
-import 'tokens.dart';
 
 class AppTheme {
   AppTheme._();

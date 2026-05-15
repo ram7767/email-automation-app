@@ -1,9 +1,8 @@
+import 'package:email_automation/core/theme/tokens.dart';
+import 'package:email_automation/core/widgets/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
-import '../../core/theme/tokens.dart';
-import '../../core/widgets/app_button.dart';
 
 class LoginScreen extends ConsumerWidget {
   const LoginScreen({super.key});
