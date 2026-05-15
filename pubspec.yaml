@@ -1,0 +1,74 @@
+name: email_automation
+description: "Send job-application emails using resumes & templates stored in your own Google Drive."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.10.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # State management
+  flutter_riverpod: ^2.6.1
+  riverpod_annotation: ^2.6.1
+  rxdart: ^0.28.0
+
+  # Routing
+  go_router: ^14.6.0
+
+  # Auth + Google APIs
+  google_sign_in: ^6.2.2
+  googleapis: ^13.2.0
+  googleapis_auth: ^1.6.0
+  http: ^1.2.2
+  dio: ^5.7.0
+
+  # Secure storage
+  flutter_secure_storage: ^9.2.2
+  shared_preferences: ^2.3.3
+  path_provider: ^2.1.5
+
+  # File picker (resumes)
+  file_picker: ^8.1.4
+
+  # MIME / email
+  enough_mail: ^2.1.7
+
+  # Background work (Android)
+  workmanager: ^0.5.2
+
+  # UI / fonts / icons
+  google_fonts: ^6.2.1
+  flutter_svg: ^2.0.10+1
+
+  # Utility
+  uuid: ^4.5.1
+  freezed_annotation: ^2.4.4
+  json_annotation: ^4.9.0
+  collection: ^1.18.0
+  logger: ^2.5.0
+  url_launcher: ^6.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  very_good_analysis: ^7.0.0
+
+  # Codegen
+  build_runner: ^2.4.13
+  riverpod_generator: ^2.6.3
+  freezed: ^2.5.7
+  json_serializable: ^6.9.0
+
+  # Testing
+  mocktail: ^1.0.4
+  golden_toolkit: ^0.15.0
+
+flutter:
+  uses-material-design: true

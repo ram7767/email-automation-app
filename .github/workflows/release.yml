@@ -1,0 +1,84 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: '3.38.x', cache: true }
+
+      - run: flutter pub get
+      - run: |
+          if grep -rqE "part '.*\.g\.dart'" lib; then
+            dart run build_runner build --delete-conflicting-outputs
+          fi
+      - run: flutter analyze
+      - run: flutter test --coverage
+      - uses: VeryGoodOpenSource/very_good_coverage@v3
+        with:
+          path: coverage/lcov.info
+          min_coverage: 85
+          exclude: 'lib/main.dart lib/app.dart **/*.g.dart **/*.freezed.dart lib/features/**'
+
+      - name: Verify tag matches pubspec
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          PUB=$(grep -m1 ^version pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
+          if [ "$TAG" != "$PUB" ]; then
+            echo "Version mismatch: tag=$TAG pubspec=$PUB"; exit 1
+          fi
+
+      - name: Decode keystore
+        run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > android/app/upload-keystore.jks
+
+      - name: Write key.properties
+        run: |
+          cat > android/key.properties <<EOF
+          storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
+          keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
+          storeFile=upload-keystore.jks
+          EOF
+
+      - name: Build APKs (split per ABI)
+        run: flutter build apk --release --split-per-abi --build-name=${GITHUB_REF_NAME#v} --build-number=${{ github.run_number }}
+
+      - name: Build AAB
+        run: flutter build appbundle --release --build-name=${GITHUB_REF_NAME#v} --build-number=${{ github.run_number }}
+
+      - name: Compute SHA256 checksums
+        run: |
+          cd build/app/outputs/flutter-apk
+          shasum -a 256 *.apk > SHA256SUMS.txt
+          cd ../bundle/release && shasum -a 256 *.aab >> ../../flutter-apk/SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+            build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+            build/app/outputs/flutter-apk/app-x86_64-release.apk
+            build/app/outputs/flutter-apk/SHA256SUMS.txt
+            build/app/outputs/bundle/release/app-release.aab
+
+      - name: Upload to Play Store (internal track)
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.softsuave.email_automation
+          releaseFiles: build/app/outputs/bundle/release/app-release.aab
+          track: internal
+          status: completed

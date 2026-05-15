@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches-ignore: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.38.x'
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Codegen (if needed)
+        run: |
+          if grep -rqE "part '.*\.g\.dart'" lib; then
+            dart run build_runner build --delete-conflicting-outputs
+          fi
+
+      - name: Format check
+        run: dart format --set-exit-if-changed .
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Tests + coverage
+        run: flutter test --coverage
+
+      - name: Coverage gate (>= 85% on lib/core/**)
+        uses: VeryGoodOpenSource/very_good_coverage@v3
+        with:
+          path: coverage/lcov.info
+          min_coverage: 85
+          exclude: 'lib/main.dart lib/app.dart **/*.g.dart **/*.freezed.dart lib/features/**'
+
+      - name: Smoke build (debug APK)
+        run: flutter build apk --debug
