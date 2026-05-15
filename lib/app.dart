@@ -3,6 +3,11 @@ import 'package:email_automation/core/auth/providers.dart';
 import 'package:email_automation/core/theme/app_theme.dart';
 import 'package:email_automation/features/auth/login_screen.dart';
 import 'package:email_automation/features/dashboard/dashboard_screen.dart';
+import 'package:email_automation/features/home/home_shell.dart';
+import 'package:email_automation/features/profiles/presentation/categories_list_screen.dart';
+import 'package:email_automation/features/profiles/presentation/category_detail_screen.dart';
+import 'package:email_automation/features/profiles/presentation/profiles_list_screen.dart';
+import 'package:email_automation/features/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -22,13 +27,40 @@ class EmailAutomationApp extends ConsumerWidget {
         if (status == AuthStatus.unknown) return null;
         final atLogin = state.matchedLocation == '/login';
         if (status == AuthStatus.signedOut && !atLogin) return '/login';
-        if (status == AuthStatus.signedIn && atLogin) return '/home';
+        if (status == AuthStatus.signedIn && (atLogin || state.matchedLocation == '/' || state.matchedLocation == '/home')) {
+          return '/home/profiles';
+        }
         return null;
       },
       routes: [
         GoRoute(path: '/', redirect: (_, __) => '/login'),
         GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
-        GoRoute(path: '/home', builder: (_, __) => const DashboardScreen()),
+        ShellRoute(
+          builder: (context, state, child) => HomeShell(location: state.matchedLocation, child: child),
+          routes: [
+            GoRoute(
+              path: '/home/profiles',
+              builder: (_, __) => const ProfilesListScreen(),
+              routes: [
+                GoRoute(
+                  path: ':profileId',
+                  builder: (_, s) => CategoriesListScreen(profileId: s.pathParameters['profileId']!),
+                  routes: [
+                    GoRoute(
+                      path: 'categories/:categoryId',
+                      builder: (_, s) => CategoryDetailScreen(
+                        profileId: s.pathParameters['profileId']!,
+                        categoryId: s.pathParameters['categoryId']!,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            GoRoute(path: '/home/dashboard', builder: (_, __) => const DashboardScreen()),
+            GoRoute(path: '/home/settings', builder: (_, __) => const SettingsScreen()),
+          ],
+        ),
       ],
     );
 
