@@ -127,7 +127,7 @@ class HttpGmailClient implements GmailClient {
         throw GmailException('not authenticated');
       }
       try {
-        final res = await _dio.postUri<Map<String, dynamic>>(
+        final res = await _dio.postUri<String>(
           uri,
           data: body,
           options: Options(
@@ -135,13 +135,21 @@ class HttpGmailClient implements GmailClient {
               'Authorization': 'Bearer $token',
               'Content-Type': 'application/json',
             },
-            responseType: ResponseType.json,
+            responseType: ResponseType.plain,
             validateStatus: (_) => true,
           ),
         );
         final status = res.statusCode ?? 0;
         if (status == 200) {
-          final data = res.data ?? const <String, dynamic>{};
+          final raw = res.data ?? '';
+          Map<String, dynamic> data;
+          try {
+            data = jsonDecode(raw) as Map<String, dynamic>;
+          } on Object {
+            throw GmailException(
+              'send: bad response body (recipient $recipientHash)',
+            );
+          }
           final id = data['id'] as String?;
           final threadId = data['threadId'] as String?;
           if (id == null) {
