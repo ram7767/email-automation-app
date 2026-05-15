@@ -1,4 +1,4 @@
-package com.softsuave.email_automation
+package com.ratnakar.email_automation
 
 import io.flutter.embedding.android.FlutterActivity
 

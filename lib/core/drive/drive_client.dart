@@ -32,6 +32,13 @@ class ConcurrentModificationException implements Exception {
   String toString() => 'ConcurrentModificationException: $message';
 }
 
+class PreconditionFailedException implements Exception {
+  PreconditionFailedException(this.fileId);
+  final String fileId;
+  @override
+  String toString() => 'PreconditionFailedException: $fileId';
+}
+
 class BootstrappedDrive {
   BootstrappedDrive({
     required this.rootFolderId,
@@ -53,6 +60,13 @@ class IndexWithEtag {
   final String? etag;
 }
 
+class JsonWithEtag {
+  JsonWithEtag({required this.value, required this.etag, required this.fileId});
+  final Map<String, dynamic> value;
+  final String? etag;
+  final String fileId;
+}
+
 typedef IndexMutator = ProfileIndex Function(ProfileIndex current);
 
 class DriveClient {
@@ -68,6 +82,7 @@ class DriveClient {
   String? _profilesIndexFileId;
   String? _rootFolderId;
   String? _profilesFolderId;
+  String? _metadataFolderId;
   Timer? _pollTimer;
   final _watchController = StreamController<ProfileIndex>.broadcast();
 
@@ -75,6 +90,7 @@ class DriveClient {
   String? get profilesIndexFileId => _profilesIndexFileId;
   String? get rootFolderId => _rootFolderId;
   String? get profilesFolderId => _profilesFolderId;
+  String? get metadataFolderId => _metadataFolderId;
 
   Future<Map<String, String>> _headers({Map<String, String>? extra}) async {
     final token = await auth.currentAccessToken();
@@ -190,6 +206,7 @@ class DriveClient {
 
     _rootFolderId = rootFolderId;
     _profilesFolderId = profilesFolderId;
+    _metadataFolderId = metadataFolderId;
     _profilesIndexFileId = indexFileId;
     _cachedIndex = read;
 
@@ -557,6 +574,46 @@ class DriveClient {
         ],
       );
     });
+  }
+
+  Future<String?> findMetadataFile(String name) async {
+    final parent = _metadataFolderId;
+    if (parent == null) throw DriveException('drive not bootstrapped');
+    final hit = await _findFile(name, parentId: parent);
+    return hit?['id'] as String?;
+  }
+
+  Future<JsonWithEtag> readMetadataJson(String fileId) async {
+    final uri = Uri.parse('https://www.googleapis.com/drive/v3/files/$fileId')
+        .replace(queryParameters: {'alt': 'media'});
+    _assertHost(uri);
+    final res = await _send(() async => _http.get(uri, headers: await _headers()));
+    if (res.statusCode >= 300) {
+      throw DriveException('readMetadataJson ${res.statusCode}');
+    }
+    final raw = jsonDecode(res.body) as Map<String, dynamic>;
+    return JsonWithEtag(value: raw, etag: res.headers['etag'], fileId: fileId);
+  }
+
+  Future<String> createMetadataJson(String name, Map<String, dynamic> value) async {
+    final parent = _metadataFolderId;
+    if (parent == null) throw DriveException('drive not bootstrapped');
+    return _uploadJson(name, parent, value);
+  }
+
+  Future<JsonWithEtag> patchMetadataJson(
+    String fileId,
+    Map<String, dynamic> value, {
+    String? ifMatch,
+  }) async {
+    final res = await _patchJsonContents(fileId, value, ifMatch: ifMatch);
+    if (res.statusCode == 412) {
+      throw PreconditionFailedException(fileId);
+    }
+    if (res.statusCode >= 300) {
+      throw DriveException('patchMetadataJson ${res.statusCode}: ${res.body}');
+    }
+    return JsonWithEtag(value: value, etag: res.headers['etag'], fileId: fileId);
   }
 
   Stream<ProfileIndex> watchProfileIndex({Duration pollInterval = const Duration(seconds: 60)}) {

@@ -11,10 +11,16 @@ class HomeShell extends StatelessWidget {
   static const _destinations = <AdaptiveDestination>[
     AdaptiveDestination(icon: Icons.folder_outlined, label: 'Profiles'),
     AdaptiveDestination(icon: Icons.dashboard_outlined, label: 'Dashboard'),
+    AdaptiveDestination(icon: Icons.history, label: 'History'),
     AdaptiveDestination(icon: Icons.settings_outlined, label: 'Settings'),
   ];
 
-  static const _routes = <String>['/home/profiles', '/home/dashboard', '/home/settings'];
+  static const _routes = <String>[
+    '/home/profiles',
+    '/home/dashboard',
+    '/home/history',
+    '/home/settings',
+  ];
 
   int get _currentIndex {
     for (var i = 0; i < _routes.length; i++) {

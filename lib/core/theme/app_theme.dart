@@ -1,3 +1,4 @@
+import 'package:dynamic_color/dynamic_color.dart';
 import 'package:email_automation/core/theme/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -5,27 +6,31 @@ import 'package:google_fonts/google_fonts.dart';
 class AppTheme {
   AppTheme._();
 
-  static ThemeData light() => _build(brightness: Brightness.light);
-  static ThemeData dark() => _build(brightness: Brightness.dark);
+  static ThemeData light({ColorScheme? dynamicScheme}) =>
+      _build(brightness: Brightness.light, dynamicScheme: dynamicScheme);
 
-  static ThemeData _build({required Brightness brightness}) {
+  static ThemeData dark({ColorScheme? dynamicScheme}) =>
+      _build(brightness: Brightness.dark, dynamicScheme: dynamicScheme);
+
+  static ThemeData _build({
+    required Brightness brightness,
+    ColorScheme? dynamicScheme,
+  }) {
     final isDark = brightness == Brightness.dark;
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      brightness: brightness,
-    );
+    final scheme = dynamicScheme?.harmonized() ??
+        ColorScheme.fromSeed(seedColor: AppColors.primary, brightness: brightness);
 
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
-      scaffoldBackgroundColor: isDark ? AppColors.bg : const Color(0xFFF8FAFC),
+      scaffoldBackgroundColor: scheme.surface,
       visualDensity: VisualDensity.adaptivePlatformDensity,
       textTheme: GoogleFonts.interTextTheme(
         isDark ? ThemeData.dark().textTheme : ThemeData.light().textTheme,
-      ),
+      ).apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface),
       cardTheme: CardThemeData(
-        color: isDark ? AppColors.surface : Colors.white,
+        color: scheme.surfaceContainerHighest,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
       ),
@@ -38,7 +43,7 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: isDark ? AppColors.surface2 : const Color(0xFFF1F5F9),
+        fillColor: scheme.surfaceContainer,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: BorderSide.none,

@@ -38,7 +38,7 @@ So testers always get the freshest APK at `https://github.com/<org>/email-automa
    - uses: r0adkll/upload-google-play@v1
      with:
        serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-       packageName: com.softsuave.email_automation
+       packageName: com.ratnakar.email_automation
        releaseFiles: build/app/outputs/bundle/release/app-release.aab
        track: internal           # promote manually to alpha/beta/prod after smoke
        status: completed
@@ -57,7 +57,7 @@ So testers always get the freshest APK at `https://github.com/<org>/email-automa
 
 ## First-time Play Console setup (manual)
 1. Pay $25 one-time at play.google.com/console.
-2. Create the app (`com.softsuave.email_automation`).
+2. Create the app (`com.ratnakar.email_automation`).
 3. Manually upload the first AAB to internal track (Play Console requires manual first upload before API uploads work).
 4. Create a service account in console.cloud.google.com under the same project, give it "Release manager" in Play Console.
 5. Download the JSON key → set as `PLAY_SERVICE_ACCOUNT_JSON` secret.

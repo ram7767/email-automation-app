@@ -1,8 +1,10 @@
+import 'package:dynamic_color/dynamic_color.dart';
 import 'package:email_automation/core/auth/auth_repository.dart';
 import 'package:email_automation/core/auth/providers.dart';
 import 'package:email_automation/core/theme/app_theme.dart';
 import 'package:email_automation/features/auth/login_screen.dart';
 import 'package:email_automation/features/dashboard/dashboard_screen.dart';
+import 'package:email_automation/features/history/history_screen.dart';
 import 'package:email_automation/features/home/home_shell.dart';
 import 'package:email_automation/features/profiles/presentation/categories_list_screen.dart';
 import 'package:email_automation/features/profiles/presentation/category_detail_screen.dart';
@@ -58,19 +60,24 @@ class EmailAutomationApp extends ConsumerWidget {
               ],
             ),
             GoRoute(path: '/home/dashboard', builder: (_, __) => const DashboardScreen()),
+            GoRoute(path: '/home/history', builder: (_, __) => const HistoryScreen()),
             GoRoute(path: '/home/settings', builder: (_, __) => const SettingsScreen()),
           ],
         ),
       ],
     );
 
-    return MaterialApp.router(
-      title: 'EmailAutomation',
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
-      routerConfig: router,
-      debugShowCheckedModeBanner: false,
+    return DynamicColorBuilder(
+      builder: (lightDynamic, darkDynamic) {
+        return MaterialApp.router(
+          title: 'EmailAutomation',
+          theme: AppTheme.light(dynamicScheme: lightDynamic),
+          darkTheme: AppTheme.dark(dynamicScheme: darkDynamic),
+          themeMode: ThemeMode.system,
+          routerConfig: router,
+          debugShowCheckedModeBanner: false,
+        );
+      },
     );
   }
 }
