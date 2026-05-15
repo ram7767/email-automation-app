@@ -576,6 +576,17 @@ class DriveClient {
     });
   }
 
+  Future<Uint8List> downloadFileBytes(String fileId) async {
+    final uri = Uri.parse('https://www.googleapis.com/drive/v3/files/$fileId')
+        .replace(queryParameters: {'alt': 'media'});
+    _assertHost(uri);
+    final res = await _send(() async => _http.get(uri, headers: await _headers()));
+    if (res.statusCode >= 300) {
+      throw DriveException('downloadFileBytes ${res.statusCode}');
+    }
+    return res.bodyBytes;
+  }
+
   Future<String?> findMetadataFile(String name) async {
     final parent = _metadataFolderId;
     if (parent == null) throw DriveException('drive not bootstrapped');

@@ -5,6 +5,7 @@ import 'package:email_automation/core/widgets/app_card.dart';
 import 'package:email_automation/core/widgets/app_empty_state.dart';
 import 'package:email_automation/core/widgets/app_error_state.dart';
 import 'package:email_automation/core/widgets/relative_time.dart';
+import 'package:email_automation/features/dashboard/install_extension_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,6 +18,11 @@ class DashboardScreen extends ConsumerWidget {
     final statsAsync = ref.watch(dashboardStatsProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Dashboard')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.go('/home/send'),
+        icon: const Icon(Icons.edit_outlined),
+        label: const Text('Compose'),
+      ),
       body: RefreshIndicator(
         onRefresh: () async => ref.invalidate(sentLogStreamProvider),
         child: statsAsync.when(
@@ -28,7 +34,9 @@ class DashboardScreen extends ConsumerWidget {
           data: (stats) {
             if (stats.total == 0) {
               return ListView(
+                padding: const EdgeInsets.all(AppSpace.x4),
                 children: const [
+                  InstallExtensionCard(),
                   SizedBox(height: 96),
                   AppEmptyState(
                     title: 'No sends yet',
@@ -56,6 +64,7 @@ class _DashboardBody extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppSpace.x4),
       children: [
+        const InstallExtensionCard(),
         _SummaryRow(stats: stats),
         const SizedBox(height: AppSpace.x6),
         const _SectionTitle('By profile'),
