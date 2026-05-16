@@ -17,6 +17,11 @@ class DashboardScreen extends ConsumerWidget {
     final statsAsync = ref.watch(dashboardStatsProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Dashboard')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.go('/home/send'),
+        icon: const Icon(Icons.edit_outlined),
+        label: const Text('Compose'),
+      ),
       body: RefreshIndicator(
         onRefresh: () async => ref.invalidate(sentLogStreamProvider),
         child: statsAsync.when(

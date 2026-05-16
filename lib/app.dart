@@ -9,6 +9,7 @@ import 'package:email_automation/features/home/home_shell.dart';
 import 'package:email_automation/features/profiles/presentation/categories_list_screen.dart';
 import 'package:email_automation/features/profiles/presentation/category_detail_screen.dart';
 import 'package:email_automation/features/profiles/presentation/profiles_list_screen.dart';
+import 'package:email_automation/features/send/compose_screen.dart';
 import 'package:email_automation/features/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,6 +62,7 @@ class EmailAutomationApp extends ConsumerWidget {
             ),
             GoRoute(path: '/home/dashboard', builder: (_, __) => const DashboardScreen()),
             GoRoute(path: '/home/history', builder: (_, __) => const HistoryScreen()),
+            GoRoute(path: '/home/send', builder: (_, __) => const ComposeScreen()),
             GoRoute(path: '/home/settings', builder: (_, __) => const SettingsScreen()),
           ],
         ),
