@@ -5,6 +5,12 @@ Mobile companion to the [EmailAutomation Chrome extension](../email-automation-e
 ## Status
 🚧 Phase B0 (foundations) complete. See `CLAUDE.md` for the phase plan.
 
+## Documentation
+- [`docs/FLOW.md`](docs/FLOW.md) — end-to-end flows (sign-in, profiles, send, dashboard, sign-out) with sequence diagrams
+- [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) — install + use the app and extension (for end users)
+- [`docs/DEVELOPER_GUIDE.md`](docs/DEVELOPER_GUIDE.md) — local setup, OAuth, test policy, release build
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — two-app design, Drive layout, Riverpod taxonomy, security boundary
+
 ## Install
 
 ### From GitHub Releases
