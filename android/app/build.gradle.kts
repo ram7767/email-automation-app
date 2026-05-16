@@ -106,6 +106,33 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
+// Strip dev-only plugin registrations (e.g. integration_test) from
+// GeneratedPluginRegistrant.java for non-debug variants so release and
+// profile builds compile without the dev_dependency AAR on the classpath.
+val stripDevPluginsFromRegistrant by tasks.registering {
+    doLast {
+        val registrant = file("src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java")
+        if (!registrant.exists()) return@doLast
+        val original = registrant.readText()
+        val sanitized = original.replace(
+            Regex(
+                "\\s*try \\{\\s*flutterEngine\\.getPlugins\\(\\)\\.add\\(new dev\\.flutter\\.plugins\\.integration_test\\.IntegrationTestPlugin\\(\\)\\);\\s*\\} catch \\(Exception e\\) \\{[^}]*\\}",
+                RegexOption.DOT_MATCHES_ALL
+            ),
+            ""
+        )
+        if (sanitized != original) {
+            registrant.writeText(sanitized)
+        }
+    }
+}
+
+afterEvaluate {
+    listOf("compileReleaseJavaWithJavac", "compileProfileJavaWithJavac").forEach { name ->
+        tasks.findByName(name)?.dependsOn(stripDevPluginsFromRegistrant)
+    }
+}
+
 flutter {
     source = "../.."
 }
